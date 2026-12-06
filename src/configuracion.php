@@ -106,7 +106,8 @@ function conectarBaseDatos(): PDO
 function crearClienteRapyd(): ClienteRapyd
 {
     $urlBase = configuracion('RAPYD_BASE_URL', 'https://sandboxapi.rapyd.net');
-    if (parse_url((string) $urlBase, PHP_URL_HOST) !== 'sandboxapi.rapyd.net') {
+    $partesUrl = parse_url((string) $urlBase);
+    if (($partesUrl['scheme'] ?? null) !== 'https' || ($partesUrl['host'] ?? null) !== 'sandboxapi.rapyd.net') {
         throw new RuntimeException('Esta prueba solo trabaja contra Rapyd Sandbox (https://sandboxapi.rapyd.net).');
     }
 

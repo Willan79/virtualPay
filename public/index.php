@@ -20,11 +20,12 @@ if ($idPago !== '') {
         $mensajeError = 'El ID debe tener el formato payment_ seguido de letras y números.';
     } else {
         try {
-            $pago = crearClienteRapyd()->consultarPago($idPago);
+            $clienteRapyd = crearClienteRapyd();
+            $pago = $clienteRapyd->consultarPago($idPago);
 
             // La consulta local es opcional: si la base no responde, igual se muestra el estado de Rapyd.
             try {
-                $procesador = new ProcesadorPagos(conectarBaseDatos(), crearClienteRapyd());
+                $procesador = new ProcesadorPagos(conectarBaseDatos(), $clienteRapyd);
                 $transaccionLocal = $procesador->buscarTransaccionDelPago($pago);
             } catch (PDOException $error) {
                 registrarEvento('error', 'No se pudo consultar la base de datos.', ['detalle' => $error->getMessage()]);
@@ -41,7 +42,7 @@ if ($idPago !== '') {
     }
 }
 
-/** Convierte una marca de tiempo Unix de Rapyd en texto legible (UTC). */
+// Convierte un timestamp a formato legible, o devuelve '—' si no es válido.
 function formatearFecha(mixed $marcaTiempo): string
 {
     return is_int($marcaTiempo) && $marcaTiempo > 0 ? gmdate('Y-m-d H:i:s', $marcaTiempo) . ' UTC' : '—';

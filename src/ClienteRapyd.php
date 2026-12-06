@@ -67,6 +67,11 @@ final class ClienteRapyd
             return false;
         }
 
+        // Rechaza webhooks antiguos o con fecha futura: limita los ataques de replay.
+        if (abs(time() - (int) $marcaTiempo) > 300) {
+            return false;
+        }
+
         $firmaEsperada = $this->firmarWebhook($urlWebhook, $salt, $marcaTiempo, $cuerpoCrudo);
 
         // hash_equals compara en tiempo constante: no revela información por tiempos de respuesta.
@@ -108,6 +113,8 @@ final class ClienteRapyd
             CURLOPT_TIMEOUT => (int) configuracion('RAPYD_TIMEOUT', '15'),
             CURLOPT_SSL_VERIFYPEER => true,
             CURLOPT_SSL_VERIFYHOST => 2,
+            // En Windows, usa el almacén de certificados del sistema: PHP no trae CA bundle.
+            CURLOPT_SSL_OPTIONS => defined('CURLSSLOPT_NATIVE_CA') ? CURLSSLOPT_NATIVE_CA : 0,
         ]);
         if ($cuerpo !== '') {
             curl_setopt($curl, CURLOPT_POSTFIELDS, $cuerpo);
